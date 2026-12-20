@@ -29,17 +29,24 @@ jobs:
         env:
           OAUTH_CLIENT_ID: ${{ secrets.OAUTH_CLIENT_ID }}
         run: |
+          if [ -z "$OAUTH_CLIENT_ID" ]; then
+            echo "ERROR: OAUTH_CLIENT_ID secret is EMPTY!"
+            exit 1
+          fi
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           echo "OAUTH_CLIENT_ID=$OAUTH_CLIENT_ID" >> local.properties
 
-      - name: Patch OAuth redirect URI
+      - name: Patch OAuth redirect URI & Workers scope
         working-directory: apps/android
         run: |
-          echo "=== Before ==="
+          echo "=== Redirect URI Before ==="
           grep -rn "o-c.do/oauth/callback" app/src/ || true
           grep -rl "o-c.do/oauth/callback" app/src/ | xargs -r sed -i 's|https://o-c.do/oauth/callback|https://orange.loveandpeace.eu.org/oauth/callback|g'
-          echo "=== After ==="
-          grep -rn "oauth/callback" app/src/ || true
+          echo "=== Workers Scope Before ==="
+          grep -rn "workers-scripts\." app/src/ || true
+          grep -rl "workers-scripts\.read" app/src/ | xargs -r sed -i 's/workers-scripts\.read/workers-scripts.content_read/g'
+          echo "=== Workers Scope After ==="
+          grep -rn "workers-scripts\." app/src/ || true
 
       - name: Build OSS Debug APK
         working-directory: apps/android
