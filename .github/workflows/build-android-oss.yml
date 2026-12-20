@@ -36,16 +36,17 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           echo "OAUTH_CLIENT_ID=$OAUTH_CLIENT_ID" >> local.properties
 
-      - name: Patch OAuth redirect URI & Workers scope
+      - name: Patch OAuth redirect URI & Workers scopes
         working-directory: apps/android
         run: |
           echo "=== Redirect URI Before ==="
           grep -rn "o-c.do/oauth/callback" app/src/ || true
           grep -rl "o-c.do/oauth/callback" app/src/ | xargs -r sed -i 's|https://o-c.do/oauth/callback|https://orange.loveandpeace.eu.org/oauth/callback|g'
-          echo "=== Workers Scope Before ==="
+          echo "=== Workers Scopes Before ==="
           grep -rn "workers-scripts\." app/src/ || true
           grep -rl "workers-scripts\.read" app/src/ | xargs -r sed -i 's/workers-scripts\.read/workers-scripts.content_read/g'
-          echo "=== Workers Scope After ==="
+          grep -rl "workers-scripts\.write" app/src/ | xargs -r sed -i 's/workers-scripts\.write/workers-scripts.admin/g'
+          echo "=== Workers Scopes After ==="
           grep -rn "workers-scripts\." app/src/ || true
 
       - name: Build OSS Debug APK
