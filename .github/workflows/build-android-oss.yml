@@ -32,6 +32,15 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           echo "OAUTH_CLIENT_ID=$OAUTH_CLIENT_ID" >> local.properties
 
+      - name: Patch OAuth redirect URI
+        working-directory: apps/android
+        run: |
+          echo "=== Before ==="
+          grep -rn "o-c.do/oauth/callback" app/src/ || true
+          grep -rl "o-c.do/oauth/callback" app/src/ | xargs -r sed -i 's|https://o-c.do/oauth/callback|https://orange.loveandpeace.eu.org/oauth/callback|g'
+          echo "=== After ==="
+          grep -rn "oauth/callback" app/src/ || true
+
       - name: Build OSS Debug APK
         working-directory: apps/android
         run: |
